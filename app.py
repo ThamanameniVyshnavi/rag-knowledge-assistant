@@ -5,7 +5,8 @@ import streamlit as st
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
 
-from compare_embeddings import call_ollama, cosine_similarity
+from compare_embeddings import call_ollama
+from vector_store import retrieve_page
 
 
 st.title("Knowledge Assistant")
@@ -37,7 +38,6 @@ if submitted:
         st.warning("This PDF has no extractable text. Try a PDF with selectable text.")
         st.stop()
 
-    # Check whether a name in a "Who is ...?" question appears in the PDF.
     name_question = re.fullmatch(
         r"who\s+is\s+([^?]+)\??", question, flags=re.IGNORECASE
     )
@@ -55,26 +55,14 @@ if submitted:
 
     try:
         with st.spinner("Searching the PDF and generating an answer..."):
-            embedding_result = call_ollama(
-                "embed",
-                {
-                    "model": "all-minilm:22m",
-                    "input": [question] + [text for _, text in pages],
-                },
+            page_number, passage = retrieve_page(
+                uploaded_pdf.getvalue(), pages, question
             )
-            question_vector, *page_vectors = embedding_result["embeddings"]
 
-            best_page_index = max(
-                range(len(pages)),
-                key=lambda index: cosine_similarity(
-                    question_vector, page_vectors[index]
-                ),
-            )
-            page_number, passage = pages[best_page_index]
             if re.search(r"\bbudget\b", question, flags=re.IGNORECASE):
-                          if not re.search(r"\bbudget\b", passage, flags=re.IGNORECASE):
-                             st.info("I couldn’t verify a budget from the retrieved passage.")
-                             st.stop()
+                if not re.search(r"\bbudget\b", passage, flags=re.IGNORECASE):
+                    st.info("I couldn’t verify a budget from the retrieved passage.")
+                    st.stop()
 
             chat_result = call_ollama(
                 "chat",

@@ -38,6 +38,10 @@ Upload a PDF with selectable text, enter a question, and click **Ask**.
 
 ## Current limitations
 
-The prototype searches one page at a time and recomputes page embeddings
+The app searches one uploaded PDF at a time and uses one passage per page.
+Chroma stores page embeddings locally and reuses them when the same PDF is
+uploaded again. The app still extracts page text on each submission.
+The name and budget checks cover specific question patterns. Open the
+retrieved passage to verify an answer against its source.
 for each question. The name and budget checks cover specific question
 patterns. Open the retrieved passage to verify an answer against its source.
