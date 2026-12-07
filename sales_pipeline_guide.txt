@@ -1,0 +1,4 @@
+Sales Pipeline Recovery Guide
+
+If the daily sales pipeline fails, check the error log before restarting it.
+After checking the error log, you may retry the pipeline up to two times.
