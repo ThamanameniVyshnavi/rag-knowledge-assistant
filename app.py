@@ -88,7 +88,8 @@ if submitted:
                                 "Answer using only the provided passage. "
                                 "Attribute facts only to the person they describe. "
                                 "If the passage does not answer the question, "
-                                "say so. Use one complete sentence."
+                                "say so. Answer the specific question in one short sentence. "
+                                "Include only the details needed to answer it."
                             ),
                         },
                         {
