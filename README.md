@@ -4,6 +4,10 @@ A Streamlit app that answers questions about an uploaded PDF using locally
 running Ollama models. It shows the retrieved PDF page and lets the user
 inspect the passage behind the answer.
 
+## Demo
+
+![Knowledge Assistant answering a pipeline retry question with a PDF citation](./demo.png)
+
 ## How it works
 
 1. PyPDF extracts text and records the page number.
