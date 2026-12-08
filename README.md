@@ -45,3 +45,6 @@ The name and budget checks cover specific question patterns. Open the
 retrieved passage to verify an answer against its source.
 for each question. The name and budget checks cover specific question
 patterns. Open the retrieved passage to verify an answer against its source.
+Question and answer history is kept separately for each PDF during the
+browser session. Ask each question in full because earlier messages are
+not sent to the model.

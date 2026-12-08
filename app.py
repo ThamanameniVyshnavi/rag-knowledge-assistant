@@ -1,4 +1,5 @@
 import re
+from hashlib import sha256
 from urllib.error import URLError
 
 import streamlit as st
@@ -16,6 +17,20 @@ with st.form("ask_pdf"):
     uploaded_pdf = st.file_uploader("PDF document", type=["pdf"])
     question = st.text_input("Your question")
     submitted = st.form_submit_button("Ask")
+
+history = None
+if uploaded_pdf is not None:
+    pdf_bytes = uploaded_pdf.getvalue()
+    document_id = sha256(pdf_bytes).hexdigest()
+    histories = st.session_state.setdefault("pdf_histories", {})
+    history = histories.setdefault(document_id, [])
+
+if history:
+    st.subheader("Earlier questions")
+    for entry in history:
+        st.text(entry["question"])
+        st.text(entry["answer"])
+        st.caption(entry["source"])
 
 if submitted:
     question = question.strip()
@@ -55,9 +70,7 @@ if submitted:
 
     try:
         with st.spinner("Searching the PDF and generating an answer..."):
-            page_number, passage = retrieve_page(
-                uploaded_pdf.getvalue(), pages, question
-            )
+            page_number, passage = retrieve_page(pdf_bytes, pages, question)
 
             if re.search(r"\bbudget\b", question, flags=re.IGNORECASE):
                 if not re.search(r"\bbudget\b", passage, flags=re.IGNORECASE):
@@ -87,9 +100,13 @@ if submitted:
                 },
             )
 
+        answer = chat_result["message"]["content"].strip()
+        source = f"Retrieved source · {uploaded_pdf.name}, page {page_number}"
+        history.append({"question": question, "answer": answer, "source": source})
+
         st.subheader("Answer")
-        st.text(chat_result["message"]["content"].strip())
-        st.caption(f"Retrieved source · {uploaded_pdf.name}, page {page_number}")
+        st.text(answer)
+        st.caption(source)
 
         with st.expander("View retrieved passage"):
             st.text(passage)
